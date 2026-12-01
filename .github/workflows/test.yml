@@ -101,14 +101,14 @@ jobs:
     - name: Run dev with shell metacharacters in tag
       id: tag_shell_metacharacters
       run: |
-        git check-ref-format 'refs/tags/v$(touch${IFS}tag-injection-marker)'
-        GITHUB_REF='refs/tags/v$(touch${IFS}tag-injection-marker)' node main.js
+        git check-ref-format "refs/tags/v\$(touch\${IFS}tag-injection-marker)"
+        GITHUB_REF="refs/tags/v\$(touch\${IFS}tag-injection-marker)" node main.js
 
     - name: Test tag with shell metacharacters
       env:
         TAG: ${{ steps.tag_shell_metacharacters.outputs.tag }}
       run: |
-        test "$TAG" = 'v$(touch${IFS}tag-injection-marker)'
+        test "$TAG" = "v\$(touch\${IFS}tag-injection-marker)"
         test ! -e tag-injection-marker
 
     - name: Run dev with no strip_v and a default
