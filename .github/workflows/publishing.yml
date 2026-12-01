@@ -62,8 +62,10 @@ jobs:
         
       - name: Test output from action.yml
         if: startsWith(github.ref, 'refs/tags') == true
+        env:
+          TAG: ${{ steps.tag_prod.outputs.tag }}
         run: |
-          test -n "${{steps.tag_prod.outputs.tag}}"
+          test -n "$TAG"
 
   release:
     name: Release with SBOM and attestations

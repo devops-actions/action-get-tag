@@ -27,5 +27,7 @@ on:
     default: v0.0.0 # Optional: Default version when tag not found
 
 - name: Use tag
-  run: echo ${{steps.tag.outputs.tag}}
+  env:
+    TAG: ${{ steps.tag.outputs.tag }}
+  run: printf '%s\n' "$TAG"
 ```
