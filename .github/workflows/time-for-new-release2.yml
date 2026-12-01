@@ -2,18 +2,18 @@ name: Time for new release2
 
 on:
   workflow_dispatch:
-  
+
   push:
     paths:
-    - .github/workflows/time-for-new-release2.yml
+      - .github/workflows/time-for-new-release2.yml
 
 permissions:
   contents: read
-  
+
 defaults:
   run:
     shell: pwsh
-  
+
 jobs:
   check-time-for-new-release:
     permissions:
@@ -23,11 +23,12 @@ jobs:
       new-release-needed: ${{ steps.needs-release.outputs.newrelease }}
       current-version: ${{ steps.needs-release.outputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # we need all tags
           ref: main # we only publish from the main branch
-      
+          persist-credentials: false
+
       - id: needs-release
         env:
           GH_TOKEN: "${{ github.token }}" # needed for gh cli calls
@@ -35,18 +36,18 @@ jobs:
           # get latest release and the tag from it
           $release = gh api 'repos/{owner}/{repo}/releases/latest' | ConvertFrom-Json
           $tag = $release.tag_name
-          
+
           # get the information from the last tag (assuming that is latest!)
           $info = git describe --tags
           echo "Git describe info: [$info]"
-          
+
           if ($null -eq $info) {
             Write-Error "Error loading information from tags! There might not be any? Halting execution"
             return 1
           }
-          
+
           $commitsSinceLastTag = $info.Split("-")[1]
-          
+
           if ($commitsSinceLastTag -gt 0) {
             echo "Found [$commitsSinceLastTag] commits since last tag, we should create a release"
             echo "newrelease=true" >> $env:GITHUB_OUTPUT
@@ -61,65 +62,52 @@ jobs:
             echo "No changes since last tag, so nothing to release"
             echo "newrelease=false" >> $env:GITHUB_OUTPUT
           }
-      
+
       - name: Show output
         if: steps.needs-release.outputs.newrelease == 'true'
         run: |
           echo "A new release needs to be created" >> $env:GITHUB_STEP_SUMMARY
           echo "Current tag: [${{ steps.needs-release.outputs.tag }}]" >> $env:GITHUB_STEP_SUMMARY
           echo "Current version: [${{ steps.needs-release.outputs.version }}]" >> $env:GITHUB_STEP_SUMMARY
-          
+
       - name: Show output when false
         if: steps.needs-release.outputs.newrelease == 'false'
         run: |
           echo "No new release needs to be created" >> $env:GITHUB_STEP_SUMMARY
-          
-  create-new-release:
+
+  generate-sbom:
     permissions:
-      contents: write
+      contents: read
     runs-on: ubuntu-latest
     needs: check-time-for-new-release
-    # if yes, call the api to create a new release
     if: needs.check-time-for-new-release.outputs.new-release-needed == 'true'
+    outputs:
+      new-version: ${{ steps.semver.outputs.semver }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
-      
-      # fetch new release tag first (sem ver? or do we need to check if we made breaking changes? Should not be breaking if all it is, are dependency updates?
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
       - name: Simple Semver
-        id: semver        
-        uses: rajbos-actions/simple-semver@967d66a65b0c5afae2a815ab2d311f66a32293ab # version in main, will become v0.1.1 I guess?
+        id: semver
+        uses: rajbos-actions/simple-semver@967d66a65b0c5afae2a815ab2d311f66a32293ab # pinned version
         with:
           semver-input: "${{ needs.check-time-for-new-release.outputs.current-version }}"
           increment: p
 
-      - name: Use new semver
+      - name: Show new semver
         run: |
-          echo "New tag:[${{ steps.semver.outputs.semver }}]" >> $env:GITHUB_STEP_SUMMARY
-          echo "New tag=[${{ steps.semver.outputs.semver }}]" >> $env:GITHUB_OUTPUT
+          echo "New tag: ${{ steps.semver.outputs.semver }}" >> $env:GITHUB_STEP_SUMMARY
 
-      - name: Generate an SBOM for the repo
-        id: sbom
+      - name: Install pinned gh-sbom extension
+        run: |
+          gh extension install advanced-security/gh-sbom --pin c7930ee9536c756b66539421ae32749a0e9d4857
+
+      - name: Generate SPDX SBOM
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # install the extension
-          gh ext install advanced-security/gh-sbom
-
-          # install the CycloneDX CLI (standalone binary) so we can convert the
-          # SPDX SBOM to CycloneDX locally, instead of using `gh sbom -c`.
-          # The CycloneDX code path in gh-sbom is a known, long-standing upstream bug
-          # (persistent 502 Bad Gateway / GraphQL timeout, since 2023):
-          # https://github.com/advanced-security/gh-sbom/issues/6
-          # Note: this is the CycloneDX/cyclonedx-cli tool, distributed as GitHub
-          # release binaries - it is NOT the "CycloneDX" .NET global tool (which is
-          # a different project, cyclonedx-dotnet, for generating .NET project SBOMs).
-          $cyclonedxCliPath = "$env:RUNNER_TEMP/cyclonedx"
-          Invoke-WebRequest -Uri "https://github.com/CycloneDX/cyclonedx-cli/releases/latest/download/cyclonedx-linux-x64" -OutFile $cyclonedxCliPath
-          chmod +x $cyclonedxCliPath
-
-          $SPDX_SBOM_FILENAME="sbom-spdx.json"
-          $CYCLONEDX_SBOM_FILENAME="sbom-cyclonedx.json"
-
           # the GitHub dependency-graph/SBOM API occasionally returns a transient
           # 502 Bad Gateway, so retry a few times with backoff before giving up.
           function Invoke-GhSbomWithRetry {
@@ -143,44 +131,67 @@ jobs:
             throw "gh sbom $Arguments failed after $MaxAttempts attempts"
           }
 
-          # run it for an SPDX SBOM
           $sbom = Invoke-GhSbomWithRetry -Arguments @('-l') | ConvertFrom-Json
-          $sbom | ConvertTo-Json -Depth 100 >> $SPDX_SBOM_FILENAME
+          $sbom | ConvertTo-Json -Depth 100 | Set-Content -Path "sbom-spdx.json"
 
-          # convert the SPDX SBOM to a CycloneDX SBOM locally, rather than calling
-          # `gh sbom -c -l` (which hits the broken CycloneDX code path upstream)
-          & $cyclonedxCliPath convert --input-file $SPDX_SBOM_FILENAME --output-file $CYCLONEDX_SBOM_FILENAME --input-format spdxjson --output-format json
+      - name: Download and verify CycloneDX CLI
+        run: |
+          # Pin the release URL and check against its SHA-256 digest published by GitHub.
+          $cyclonedxCliPath = "$env:RUNNER_TEMP/cyclonedx"
+          $cyclonedxCliUrl = "https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-linux-x64"
+          $expectedSha256 = "bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746"
+          Invoke-WebRequest -Uri $cyclonedxCliUrl -OutFile $cyclonedxCliPath
+          $actualSha256 = (Get-FileHash -Path $cyclonedxCliPath -Algorithm SHA256).Hash
+          if ($actualSha256 -ne $expectedSha256) {
+            throw "CycloneDX CLI SHA-256 mismatch: expected $expectedSha256, got $actualSha256"
+          }
+          chmod +x $cyclonedxCliPath
+
+          # Convert locally instead of using gh sbom -c, whose upstream
+          # CycloneDX code path is known to fail with GraphQL timeouts.
+          & $cyclonedxCliPath convert --input-file "sbom-spdx.json" --output-file "sbom-cyclonedx.json" --input-format spdxjson --output-format json
           if ($LASTEXITCODE -ne 0) {
             throw "cyclonedx convert failed with exit code $LASTEXITCODE"
           }
 
-          echo "SPDX_SBOM_FILENAME=$SPDX_SBOM_FILENAME" >> $env:GITHUB_OUTPUT
-          echo "CYCLONEDX_SBOM_FILENAME=$CYCLONEDX_SBOM_FILENAME" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-sbom
+          path: |
+            sbom-spdx.json
+            sbom-cyclonedx.json
+          if-no-files-found: error
+          retention-days: 1
 
-################################################################################################## 
-#   temp for testing
-#################################################################################################
-      - run: |
-         # check the outputs
-         echo "SPDXSBOM_FILENAME = ${{ steps.sbom.outputs.SPDX_SBOM_FILENAME }}"
-         cat ${{ steps.sbom.outputs.SPDX_SBOM_FILENAME }}
-         
-         echo "-----------------------------------------------------------------"
-         echo "CYCLONEDX_SBOM_FILENAME = ${{ steps.sbom.outputs.CYCLONEDX_SBOM_FILENAME }}"
-         cat ${{ steps.sbom.outputs.CYCLONEDX_SBOM_FILENAME }}
+  create-new-release:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    needs:
+      - check-time-for-new-release
+      - generate-sbom
+    if: needs.check-time-for-new-release.outputs.new-release-needed == 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-#################################################################################################
-# TODO: 
-#  - create a tag
-#  - make the new release, add the SBOM's to it
-#################################################################################################
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-sbom
+          path: .
+
       - run: |
-          # tag the current commit
-          git tag v${{ steps.semver.outputs.semver }}
-          
-          # push the tags back to the repo
+          echo "SPDX_SBOM_FILENAME = sbom-spdx.json"
+          cat sbom-spdx.json
+          echo "-----------------------------------------------------------------"
+          echo "CYCLONEDX_SBOM_FILENAME = sbom-cyclonedx.json"
+          cat sbom-cyclonedx.json
+
+      - run: |
+          gh auth setup-git
+          git tag v${{ needs.generate-sbom.outputs.new-version }}
           git push --tags
-          
-          # create a new release
-          gh release create v${{ steps.semver.outputs.semver }} --generate-notes '${{ steps.sbom.outputs.CYCLONEDX_SBOM_FILENAME }}#SBOM CycloneDX'
-          
+          gh release create v${{ needs.generate-sbom.outputs.new-version }} --generate-notes 'sbom-cyclonedx.json#SBOM CycloneDX'
+        env:
+          GH_TOKEN: ${{ github.token }}
