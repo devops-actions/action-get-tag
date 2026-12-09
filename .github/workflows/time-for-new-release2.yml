@@ -102,7 +102,8 @@ jobs:
 
       - name: Install pinned gh-sbom extension
         run: |
-          gh extension install advanced-security/gh-sbom --pin c7930ee9536c756b66539421ae32749a0e9d4857
+          # gh resolves --pin against release tags (not commit SHAs) for precompiled extensions; v0.1.1 = c7930ee9536c756b66539421ae32749a0e9d4857
+          gh extension install advanced-security/gh-sbom --pin v0.1.1
 
       - name: Generate SPDX SBOM
         env:
