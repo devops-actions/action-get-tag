@@ -25,12 +25,27 @@ workflows:
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
         - 'green-coding-solutions/eco-ci-energy-estimation@v7.0.0'
+    '.github/workflows/time-for-new-release2.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/download-artifact@v8.0.2'
+        - 'actions/upload-artifact@v7.0.2'
+        - 'rajbos-actions/simple-semver@v0.1.1'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
+    'actions/download-artifact@v8.0.2':
+        ref: 'v8.0.2'
+        commit: 'sha1-9000827ccba6bdab643e8b6fd33ac0654aef8333'
+        owner_id: 44036562
+        repo_id: 192626254
+    'actions/upload-artifact@v7.0.2':
+        ref: 'v7.0.2'
+        commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+        owner_id: 44036562
+        repo_id: 192625955
     'github/codeql-action@v4.39.5':
         ref: 'v4.39.5'
         commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
@@ -46,6 +61,11 @@ dependencies:
         commit: 'sha1-550e3a35452defcedbdc51aca36487c3bfee0696'
         owner_id: 4173387
         repo_id: 684124547
+    'rajbos-actions/simple-semver@v0.1.1':
+        ref: 'v0.1.1'
+        commit: 'sha1-967d66a65b0c5afae2a815ab2d311f66a32293ab'
+        owner_id: 77694233
+        repo_id: 609878641
     'wow-actions/auto-assign@v3.0.2':
         ref: 'v3.0.2'
         commit: 'sha1-67fafa03df61d7e5f201734a2fa60d1ab111880d'
