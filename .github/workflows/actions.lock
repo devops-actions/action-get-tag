@@ -19,9 +19,6 @@ workflows:
     '.github/workflows/publishing.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/secure-inputs.yml': []
-    '.github/workflows/semver-check.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'jessehouwing/actions-semver-checker@v2.1.1'
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
         - 'green-coding-solutions/eco-ci-energy-estimation@v7.0.0'
@@ -56,11 +53,6 @@ dependencies:
         commit: 'sha1-1f96c2476f5f35048e1b3fe9c3f4b229129bac1c'
         owner_id: 97227681
         repo_id: 589524014
-    'jessehouwing/actions-semver-checker@v2.1.1':
-        ref: 'v2.1.1'
-        commit: 'sha1-550e3a35452defcedbdc51aca36487c3bfee0696'
-        owner_id: 4173387
-        repo_id: 684124547
     'rajbos-actions/simple-semver@v0.1.1':
         ref: 'v0.1.1'
         commit: 'sha1-967d66a65b0c5afae2a815ab2d311f66a32293ab'
