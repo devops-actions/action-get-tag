@@ -19,6 +19,11 @@ jobs:
       new-release-needed: ${{ steps.needs-release.outputs.newrelease }}
       current-version: ${{ steps.needs-release.outputs.version }}
     steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@v2.24.1
+        with:
+          egress-policy: audit
+
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0 # we need all tags
@@ -80,6 +85,11 @@ jobs:
     outputs:
       new-version: ${{ steps.semver.outputs.semver }}
     steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@v2.24.1
+        with:
+          egress-policy: audit
+
       - uses: actions/checkout@v7.0.1
         with:
           ref: main
@@ -169,6 +179,11 @@ jobs:
       - generate-sbom
     if: needs.check-time-for-new-release.outputs.new-release-needed == 'true'
     steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@v2.24.1
+        with:
+          egress-policy: audit
+
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false

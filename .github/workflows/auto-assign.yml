@@ -14,6 +14,11 @@ jobs:
   run:
     runs-on: ubuntu-latest
     steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@v2.24.1
+        with:
+          egress-policy: audit
+
       - uses: wow-actions/auto-assign@v3.0.2
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

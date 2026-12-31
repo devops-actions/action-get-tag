@@ -1,10 +1,11 @@
 name: Time for new release
 
 on:
-  push:
-    paths:
-    - .github/workflows/check-time-for-new-release.yml
-    
+  # Run weekly on Monday mornings
+  schedule:
+    - cron: '0 9 * * 1'
+
+  # Allow manual triggering
   workflow_dispatch:
 
 permissions:
@@ -15,4 +16,4 @@ permissions:
 
 jobs:
   check-time-for-new-release:
-    uses: devops-actions/.github/.github/workflows/time-for-new-release.yml@7173ecb27a93c3d22f87ff0dc735dddb189a20b3 # v1.3.0
+    uses: devops-actions/.github/.github/workflows/time-for-new-release.yml@b26f60b4f709db6d50029b39ac86ca193bb4f989 # v1.4.0
