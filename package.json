@@ -1,7 +1,17 @@
 {
   "name": "action-get-tag",
-  "main": "index.js",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "ncc build main.js -o dist --license licenses.txt",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=main.js --test-coverage-include=get-tag.js"
+  },
   "dependencies": {
     "@actions/core": "^3.0.1"
+  },
+  "devDependencies": {
+    "@vercel/ncc": "^0.45.1"
   }
 }

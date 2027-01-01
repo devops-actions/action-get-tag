@@ -21,30 +21,30 @@ jobs:
 
       - uses: actions/checkout@v7.0.1
 
-      - name: Run from main.js
+      - name: Run from dist/index.js
         id: tag_dev
         run: |
           # The runner uses `bash -e`, so capture the exit codes of the expected failures
           # instead of letting the first one end the step (same fix as test.yml in #119).
           set +e
-          GITHUB_REF="" node main.js
+          GITHUB_REF="" node dist/index.js
           EXIT_CODE=$?
           if [ $EXIT_CODE -ne 1 ]; then echo "Expected failure on no GITHUB_REF set"; fi
 
-          GITHUB_REF=origin/refs/tag/v1 node main.js
+          GITHUB_REF=origin/refs/tag/v1 node dist/index.js
           EXIT_CODE=$?
           if [ $EXIT_CODE -ne 1 ]; then echo "Expected failure on invalid ref"; fi
 
-          GITHUB_REF=refs/tag/v1 node main.js
+          GITHUB_REF=refs/tag/v1 node dist/index.js
           EXIT_CODE=$?
           if [ $EXIT_CODE -ne 0 ]; then echo "Not expected a failure on valid ref to tag"; fi
 
-          GITHUB_REF=refs/heads/main node main.js
+          GITHUB_REF=refs/heads/main node dist/index.js
           EXIT_CODE=$?
           if [ $EXIT_CODE -ne 0 ]; then echo "Not expected a failure on valid ref to branch"; fi
           set -e
 
-          GITHUB_REF=refs/tags/v1.0.0 node main.js
+          GITHUB_REF=refs/tags/v1.0.0 node dist/index.js
           # shellcheck disable=SC2181
           if [ $? -ne 0 ]; then echo "Not expected a failure on valid ref with minor version"; fi
           
@@ -54,7 +54,7 @@ jobs:
           
       - name: Run dev with strip v
         id: tag_dev_strip_v
-        run: GITHUB_REF=refs/tags/v1.0.0 INPUT_STRIP_V=true node main.js
+        run: GITHUB_REF=refs/tags/v1.0.0 INPUT_STRIP_V=true node dist/index.js
         
       - name: Test dev with strip v
         run: |
