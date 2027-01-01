@@ -21,7 +21,7 @@ on:
 ```yaml
 - name: Get tag
   id: tag
-  uses: devops-actions/action-get-tag@v2.0.3
+  uses: devops-actions/action-get-tag@v2.1.0
   with:
     strip_v: true # Optional: Remove 'v' character from version
     default: v0.0.0 # Optional: Default version when tag not found
@@ -44,13 +44,10 @@ on:
 | Name | Available in | Description | `v1.2.3-rc.1` | `nightly` |
 | --- | --- | --- | --- | --- |
 | `tag` | All releases | The tag name, or the `default` version. | `v1.2.3-rc.1` | `nightly` |
-| `major` | Next release | Major version. | `1` | empty |
-| `minor` | Next release | Minor version. | `2` | empty |
-| `patch` | Next release | Patch version. | `3` | empty |
-| `prerelease` | Next release | Prerelease part, empty when there is none. | `rc.1` | empty |
-
-> [!NOTE]
-> `major`, `minor`, `patch` and `prerelease` are not in `v2.0.3`. They arrive with the first release after it.
+| `major` | v2.1.0 and later | Major version. | `1` | empty |
+| `minor` | v2.1.0 and later | Minor version. | `2` | empty |
+| `patch` | v2.1.0 and later | Patch version. | `3` | empty |
+| `prerelease` | v2.1.0 and later | Prerelease part, empty when there is none. | `rc.1` | empty |
 
 The version parts are filled when the tag is a full [semantic version](https://semver.org), with or without a leading `v`. For any other tag, such as `v1` or `nightly`, they are empty and the Action still succeeds. Build metadata (`+build.5`) is only part of `tag`.
 
