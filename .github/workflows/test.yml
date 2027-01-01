@@ -20,7 +20,7 @@ jobs:
         egress-policy: audit
 
     - name: Initialize Energy Estimation
-      uses: green-coding-solutions/eco-ci-energy-estimation@v7.0.0
+      uses: green-coding-solutions/eco-ci-energy-estimation@v7.1.0
       with:
         task: start-measurement
 
@@ -187,6 +187,6 @@ jobs:
         fi
 
     - name: Eco CI Energy Estimation
-      uses: green-coding-solutions/eco-ci-energy-estimation@v7.0.0
+      uses: green-coding-solutions/eco-ci-energy-estimation@v7.1.0
       with:
         task: get-measurement

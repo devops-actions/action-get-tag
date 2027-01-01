@@ -13,7 +13,7 @@ workflows:
     '.github/workflows/check-time-for-new-release.yml': []
     '.github/workflows/codeql.yml':
         - 'actions/checkout@v7.0.1'
-        - 'github/codeql-action@v4.39.5'
+        - 'github/codeql-action@v4.39.7'
         - 'step-security/harden-runner@v2.24.1'
     '.github/workflows/dependency-review.yml': []
     '.github/workflows/issue-pr-tag.yml': []
@@ -25,7 +25,7 @@ workflows:
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
-        - 'green-coding-solutions/eco-ci-energy-estimation@v7.0.0'
+        - 'green-coding-solutions/eco-ci-energy-estimation@v7.1.0'
         - 'step-security/harden-runner@v2.24.1'
 dependencies:
     'actions/checkout@v7.0.1':
@@ -38,14 +38,14 @@ dependencies:
         commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
-    'github/codeql-action@v4.39.5':
-        ref: 'v4.39.5'
-        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
+    'github/codeql-action@v4.39.7':
+        ref: 'v4.39.7'
+        commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
-    'green-coding-solutions/eco-ci-energy-estimation@v7.0.0':
-        ref: 'v7.0.0'
-        commit: 'sha1-1f96c2476f5f35048e1b3fe9c3f4b229129bac1c'
+    'green-coding-solutions/eco-ci-energy-estimation@v7.1.0':
+        ref: 'v7.1.0'
+        commit: 'sha1-5d7652c690510d9c8d32e99570981c85251b98a6'
         owner_id: 97227681
         repo_id: 589524014
     'step-security/harden-runner@v2.24.1':
